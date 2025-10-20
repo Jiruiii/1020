@@ -9,37 +9,51 @@ function unpack(rows, key) {
 }
 
 function drawMapChart(res) {
-    res.push({  
-        location: "Taiwan", //手動新增台灣到資料中
-        alcohol: 5.3
-    });
-    console.log(res);
+    console.log('原始資料:', res);
+    console.log('第一筆資料:', res[0]);
+    console.log('欄位名稱:', Object.keys(res[0]));
+    
+    // 從 CSV 取得國家名稱和 2025 年的 GDP
+    let countries = unpack(res, 'GDP, current prices (Billions of U.S. dollars)');
+    let gdpValues = unpack(res, '2025').map(v => parseFloat(v));
+    
+    console.log('Countries:', countries);
+    console.log('GDP values:', gdpValues);
+    
     let trace1 = {
         type: "choropleth",
         locationmode: "country names",
-        locations: unpack(res, 'location'),
-        z: unpack(res, 'alcohol'),
-        text: unpack(res, 'location'),
-        // autocolorscale: true,
+        locations: countries,
+        z: gdpValues,
+        text: countries,
         colorscale: [
-            [0, 'white'],
-            [0.5, 'yellow'],
-            [1, 'red']
+            [0, '#e6e6e6'],
+            [0.3, '#ffcc99'],
+            [0.5, '#ff9966'],
+            [0.7, '#cc3300'],
+            [1, '#800000']
         ],
-        // colorscale:'Rainbow'
+        colorbar: {
+            title: 'GDP (Billions USD)',
+            thickness: 20,
+            len: 0.7
+        },
+        reversescale: false
     };
 
     let data = [
         trace1,
     ];
     let layout = {
-        margin: { t: 50, b: 0, l: 0, r: 0 },
+        margin: { t: 80, b: 0, l: 0, r: 0 },
         title: {
-            "text": "2010年酒精消耗量(15歲以上)",
-            "font": { size: 20 }
+            "text": "2025年各國GDP",
+            "font": { size: 24 }
         },
         geo:{
-            projection: { type: 'robinson' }
+            projection: { type: 'robinson' },
+            showframe: true,
+            showcoastlines: true
         }
     };
     Plotly.newPlot('myGraph', data, layout);
