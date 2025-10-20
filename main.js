@@ -1,37 +1,48 @@
 d3.csv(dataURL).then(
     res => {
-        console.log(res);
-        getCSV_Data(res);
+        drawMapChart(res);
     }
 );
 
-function getCSV_Data(rows) {
-    let trace1 = {};
-    trace1.type = "choropleth";
-    trace1.locationmode = "country names";
-    trace1.locations = unpack(rows, 'location');
-    trace1.z = unpack(rows, 'alcohol');
-    trace1.text = unpack(rows, 'location');
-    trace1.autocolorscale = true;
-    let data = [];
-    data.push(trace1);
-    let layout = {
-        title: 'Pure alcohol consumption<br>among adults (age 15+) in 2010',
-        margin: {
-            t: 50,
-            l: 0,
-        },
-        geo: {
-            projection: {
-                type: 'robinson'
-            }
-        }
-    };
-    Plotly.newPlot(myGraph, data, layout);
+function unpack(rows, key) {
+    return rows.map(function(row) { return row[key]; });
 }
 
-function unpack(rows, key) {
-    return rows.map(function (row) {
-        return row[key];
+function drawMapChart(res) {
+    res.push({  
+        location: "Taiwan", //手動新增台灣到資料中
+        alcohol: 5.3
     });
+    console.log(res);
+    let trace1 = {
+        type: "choropleth",
+        locationmode: "country names",
+        locations: unpack(res, 'location'),
+        z: unpack(res, 'alcohol'),
+        text: unpack(res, 'location'),
+        // autocolorscale: true,
+        colorscale: [
+            [0, 'white'],
+            [0.5, 'yellow'],
+            [1, 'red']
+        ],
+        // colorscale:'Rainbow'
+    };
+
+    let data = [
+        trace1,
+    ];
+    let layout = {
+        margin: { t: 50, b: 0, l: 0, r: 0 },
+        title: {
+            "text": "2010年酒精消耗量(15歲以上)",
+            "font": { size: 20 }
+        },
+        geo:{
+            projection: { type: 'robinson' }
+        }
+    };
+    Plotly.newPlot('myGraph', data, layout);
 }
+
+
